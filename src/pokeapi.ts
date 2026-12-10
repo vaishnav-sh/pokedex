@@ -60,8 +60,6 @@ export class PokeAPI {
     try {
       const url = `${PokeAPI.baseURL}/pokemon/${pokemonName}`;
 
-      console.log(url)
-
       if (this.pokeCache.get(url)) {
         return this.pokeCache.get(url)?.val as Pokemon;
       }
