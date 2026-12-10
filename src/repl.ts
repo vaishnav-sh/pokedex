@@ -1,12 +1,18 @@
-import { State } from "./state.js";
+import { createReadline, State } from "./state.js";
 
 export async function startREPL(state: State) {
-  const {
-    readLine,
-    commands
-  } = state;
+  listen(state);
+  state.readLine.prompt();
+}
 
-  readLine.prompt();
+export function reopenREPL(state: State) {
+  const { history } = state.readLine as unknown as { history: string[] };
+  state.readLine = createReadline(history);
+  listen(state);
+}
+
+function listen(state: State) {
+  const { readLine, commands } = state;
 
   readLine.on("line", async (input: string) => {
     if (!input.length) readLine.prompt();
@@ -22,7 +28,7 @@ export async function startREPL(state: State) {
       } catch (e) {
         console.log(e);
       } finally {
-        readLine.prompt();
+        state.readLine.prompt();
       }
     }
     else {

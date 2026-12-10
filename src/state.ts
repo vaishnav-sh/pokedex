@@ -46,15 +46,18 @@ export type CLICommand = {
   callback: (state: State, ...args: string[]) => Promise<void>;
 };
 
-export function initState(): State {
-  const rl = createInterface({
+export function createReadline(history: string[] = []): Interface {
+  return createInterface({
     input: process.stdin,
     output: process.stdout,
     prompt: "\x1b[31mPokedex> \x1b[0m",
+    history,
   });
+}
 
+export function initState(): State {
   return {
-    readLine: rl,
+    readLine: createReadline(),
     commands: getCommands(),
     pokeInstance: new PokeAPI(300_000),
     nextLocationsURL: null,

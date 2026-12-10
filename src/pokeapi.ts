@@ -81,6 +81,20 @@ export class PokeAPI {
     }
   }
 
+  async fetchImage(url: string): Promise<Buffer> {
+    const cached = this.pokeCache.get(url);
+    if (cached) return cached.val as Buffer;
+
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} ${response.statusText}`);
+    }
+
+    const data = Buffer.from(await response.arrayBuffer());
+    this.pokeCache.add(url, data);
+    return data;
+  }
+
   closeCache() {
     this.pokeCache.stopReapLoop();
   }

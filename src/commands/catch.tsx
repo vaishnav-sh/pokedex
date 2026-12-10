@@ -1,4 +1,5 @@
 import { State } from "../state.js";
+import { Message, show } from "../ui.js";
 
 export async function commandCatch(
   state: State,
@@ -8,16 +9,16 @@ export async function commandCatch(
   const [pokemonName] = args;
 
   if (state.pokedex.hasOwnProperty(pokemonName))
-    return console.log(`You already caught ${pokemonName}!`);
+    return show(<Message>You already caught {pokemonName}!</Message>);
 
-  console.log(`Throwing a Pokeball at ${pokemonName}...`);
+  show(<Message color="gray">Throwing a Pokeball at {pokemonName}...</Message>);
   const data = await pokeInstance.fetchPokemon(pokemonName);
 
   const chance = 100 / (100 + (data.base_experience ?? 100));
   if (Math.random() < chance) {
-    console.log(`${data.name} was caught!`);
+    show(<Message color="green">{data.name} was caught!</Message>);
     state.pokedex[data.name] = data;
   } else {
-    console.log(`${data.name} escaped!`);
+    show(<Message color="red">{data.name} escaped!</Message>);
   }
 }
