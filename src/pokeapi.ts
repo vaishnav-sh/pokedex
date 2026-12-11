@@ -60,8 +60,6 @@ export class PokeAPI {
     try {
       const url = `${PokeAPI.baseURL}/pokemon/${pokemonName}`;
 
-      console.log(url)
-
       if (this.pokeCache.get(url)) {
         return this.pokeCache.get(url)?.val as Pokemon;
       }
@@ -79,6 +77,20 @@ export class PokeAPI {
         cause: e,
       });
     }
+  }
+
+  async fetchImage(url: string): Promise<Buffer> {
+    const cached = this.pokeCache.get(url);
+    if (cached) return cached.val as Buffer;
+
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} ${response.statusText}`);
+    }
+
+    const data = Buffer.from(await response.arrayBuffer());
+    this.pokeCache.add(url, data);
+    return data;
   }
 
   closeCache() {
